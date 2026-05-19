@@ -1,6 +1,7 @@
 import { useProjectStore } from "../state/projectStore";
 import { MATERIALS } from "../data/materials";
 import { RARITIES } from "../data/rarities";
+import { RichTextEditor } from "../components/RichTextEditor";
 import type { CustomItem, Rarity } from "../types/item";
 
 interface Props { item: CustomItem; }
@@ -12,8 +13,8 @@ export function GeneralTab({ item }: Props) {
   const upd = (patch: Partial<CustomItem>) => updateItem(item.uid, patch);
 
   // Inline validation for the id field.
-  const idEmpty = !item.id;
-  const idInvalid = !idEmpty && !ID_PATTERN.test(item.id);
+  const idEmpty     = !item.id;
+  const idInvalid   = !idEmpty && !ID_PATTERN.test(item.id);
   const idDuplicate = !idEmpty && project.items.filter((it) => it.id === item.id).length > 1;
   const idError = idEmpty
     ? "ID cannot be empty."
@@ -52,10 +53,10 @@ export function GeneralTab({ item }: Props) {
       </div>
 
       <div className="form-group">
-        <label>Display Name <span style={{ color: "var(--text-muted)" }}>(MiniMessage tags supported)</span></label>
-        <input
+        <label>Display Name <span style={{ color: "var(--text-muted)" }}>(MiniMessage)</span></label>
+        <RichTextEditor
           value={item.name}
-          onChange={(e) => upd({ name: e.target.value })}
+          onChange={(name) => upd({ name })}
           placeholder="<gold>My Sword"
         />
       </div>
@@ -110,13 +111,16 @@ function LoreEditor({ lore, onChange }: { lore: string[]; onChange: (l: string[]
     <div>
       <div className="lore-list">
         {lore.map((line, i) => (
-          <div key={i} className="lore-item">
-            <input
-              value={line}
-              onChange={(e) => update(i, e.target.value)}
-              placeholder={`Lore line ${i + 1} (MiniMessage)`}
-            />
-            <button className="btn-icon" onClick={() => remove(i)}>✕</button>
+          <div key={i} className="lore-item lore-item-rte">
+            <div style={{ flex: 1 }}>
+              <RichTextEditor
+                value={line}
+                onChange={(val) => update(i, val)}
+                placeholder={`Lore line ${i + 1} (MiniMessage)`}
+                preview={!!line}
+              />
+            </div>
+            <button className="btn-icon" style={{ alignSelf: "flex-start", marginTop: 6 }} onClick={() => remove(i)}>✕</button>
           </div>
         ))}
       </div>

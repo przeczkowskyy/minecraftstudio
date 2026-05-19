@@ -1,5 +1,4 @@
 // Minimal MiniMessage → HTML converter for live preview.
-// Only handles color tags used in typical item names/lore.
 
 const COLOR_MAP: Record<string, string> = {
   black:        "#000000",
@@ -20,26 +19,25 @@ const COLOR_MAP: Record<string, string> = {
   white:        "#ffffff",
 };
 
+function resolveColor(c: string): string {
+  return c.startsWith("#") ? c : (COLOR_MAP[c] ?? "#ffffff");
+}
+
 /**
  * Converts a MiniMessage string to a simple HTML span tree.
- * Supports: named colors, hex (#rrggbb), bold, italic, underline, strikethrough.
+ * Supports: named colors, hex (#rrggbb), bold, italic, underline,
+ * strikethrough, obfuscated, reset, gradient.
  */
 export function miniMessageToHtml(input: string): string {
-  // Stack of open tags for proper nesting.
   const parts: string[] = [];
-  let remaining = input;
+  let remaining = input.replace(/\\</g, "\x00");
 
-  // Replace escape sequences
-  remaining = remaining.replace(/\\</g, "&lt;");
-
-  // Tokenize: split on < ... >
   const tokenRegex = /<([^>]+)>/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
   tokenRegex.lastIndex = 0;
   while ((match = tokenRegex.exec(remaining)) !== null) {
-    // Text before tag
     if (match.index > lastIndex) {
       parts.push(escapeHtml(remaining.slice(lastIndex, match.index)));
     }
@@ -51,6 +49,15 @@ export function miniMessageToHtml(input: string): string {
 
     if (isClose) {
       parts.push("</span>");
+    } else if (tagName.startsWith("gradient:")) {
+      // <gradient:#color1:#color2> or <gradient:name1:name2>
+      const segs = tagName.slice("gradient:".length).split(":");
+      const c1 = resolveColor(segs[0] ?? "#ffffff");
+      const c2 = resolveColor(segs[1] ?? "#aaaaaa");
+      parts.push(
+        `<span style="background:linear-gradient(to right,${c1},${c2});` +
+        `-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:inline-block">`
+      );
     } else if (tagName.startsWith("#")) {
       parts.push(`<span style="color:${tagName}">`);
     } else if (COLOR_MAP[tagName]) {
@@ -68,17 +75,15 @@ export function miniMessageToHtml(input: string): string {
     } else if (tagName === "reset") {
       parts.push(`</span>`);
     } else {
-      // Unknown tag — pass through as text
       parts.push(escapeHtml(match[0]));
     }
   }
 
-  // Remaining text
   if (lastIndex < remaining.length) {
     parts.push(escapeHtml(remaining.slice(lastIndex)));
   }
 
-  return parts.join("");
+  return parts.join("").replace(/\x00/g, "&lt;");
 }
 
 function escapeHtml(s: string): string {
