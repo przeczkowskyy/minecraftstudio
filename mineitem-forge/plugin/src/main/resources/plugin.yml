@@ -1,0 +1,25 @@
+name: MineItemForge
+version: '${version}'
+main: com.mineitemforge.MineItemForgePlugin
+api-version: '1.21'
+description: Custom items system — import packs from Item Studio and use them in-game.
+authors: [MineItemForge]
+website: https://github.com/mineitemforge
+libraries:
+  - com.google.code.gson:gson:2.11.0
+
+commands:
+  mif:
+    description: MineItemForge main command.
+    usage: /mif <import|give|reload|list>
+    permission: mineitemforge.use
+
+permissions:
+  mineitemforge.use:
+    description: Allows basic /mif commands.
+    default: op
+  mineitemforge.admin:
+    description: Full access — import, reload, give to others.
+    default: op
+    children:
+      mineitemforge.use: true

@@ -1,0 +1,42 @@
+{
+  "id": "poison_sword",
+  "base_item": "DIAMOND_SWORD",
+  "name": "<green>Miecz Jadu",
+  "rarity": "LEGENDARY",
+  "custom_model_data": 1001,
+  "texture": "poison_sword.png",
+  "stack_size": 1,
+  "durability": 1561,
+  "lore": [
+    "<gray>Ostrze pokryte wieczną trucizną.",
+    "<dark_green>Przy trafieniu zatruwa przeciwnika."
+  ],
+  "stats": {
+    "damage_bonus": 8,
+    "attack_speed": 1.4,
+    "armor": 0,
+    "armor_toughness": 0,
+    "crit_chance": 15,
+    "lifesteal": 0,
+    "movement_speed": 0,
+    "mining_speed": 0,
+    "required_level": 0
+  },
+  "enchants": [
+    { "type": "SHARPNESS", "level": 3 },
+    { "type": "UNBREAKING", "level": 2 }
+  ],
+  "allow_unsafe_enchants": false,
+  "effects": [
+    {
+      "trigger": "ON_HIT",
+      "type": "POTION_EFFECT",
+      "target": "VICTIM",
+      "effect": "POISON",
+      "duration": 100,
+      "amplifier": 1,
+      "chance": 35,
+      "cooldown": 2
+    }
+  ]
+}

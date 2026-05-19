@@ -1,0 +1,106 @@
+import { useProjectStore } from "../state/projectStore";
+import { MATERIALS } from "../data/materials";
+import { RARITIES } from "../data/rarities";
+import type { CustomItem, Rarity } from "../types/item";
+
+interface Props { item: CustomItem; }
+
+export function GeneralTab({ item }: Props) {
+  const updateItem = useProjectStore((s) => s.updateItem);
+  const upd = (patch: Partial<CustomItem>) => updateItem(item.id, patch);
+
+  return (
+    <div>
+      <div className="section-title">General Settings</div>
+
+      <div className="form-row">
+        <div className="form-group">
+          <label>Item ID <span style={{ color: "var(--text-muted)" }}>(snake_case, unique)</span></label>
+          <input
+            value={item.id}
+            onChange={(e) => upd({ id: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_") })}
+          />
+        </div>
+        <div className="form-group">
+          <label>Rarity</label>
+          <select value={item.rarity} onChange={(e) => upd({ rarity: e.target.value as Rarity })}>
+            {RARITIES.map((r) => (
+              <option key={r.id} value={r.id}>{r.label}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="form-group">
+        <label>Display Name <span style={{ color: "var(--text-muted)" }}>(MiniMessage tags supported)</span></label>
+        <input
+          value={item.name}
+          onChange={(e) => upd({ name: e.target.value })}
+          placeholder="<gold>My Sword"
+        />
+      </div>
+
+      <div className="form-group">
+        <label>Base Minecraft Item</label>
+        <select value={item.base_item} onChange={(e) => upd({ base_item: e.target.value })}>
+          {MATERIALS.map((m) => (
+            <option key={m.id} value={m.id}>{m.label} ({m.category})</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="form-row-3">
+        <div className="form-group">
+          <label>Stack Size</label>
+          <input type="number" min={1} max={64} value={item.stack_size}
+            onChange={(e) => upd({ stack_size: Math.max(1, Math.min(64, +e.target.value)) })} />
+        </div>
+        <div className="form-group">
+          <label>Custom Model Data</label>
+          <input type="number" min={0} value={item.custom_model_data ?? ""}
+            onChange={(e) => upd({ custom_model_data: e.target.value ? +e.target.value : undefined })}
+            placeholder="e.g. 1001" />
+        </div>
+        <div className="form-group">
+          <label>Durability Override</label>
+          <input type="number" min={1} value={item.durability ?? ""}
+            onChange={(e) => upd({ durability: e.target.value ? +e.target.value : undefined })}
+            placeholder="default" />
+        </div>
+      </div>
+
+      <div className="form-group">
+        <label>Lore / Description</label>
+        <LoreEditor lore={item.lore} onChange={(lore) => upd({ lore })} />
+      </div>
+    </div>
+  );
+}
+
+function LoreEditor({ lore, onChange }: { lore: string[]; onChange: (l: string[]) => void }) {
+  const update = (i: number, val: string) => {
+    const next = [...lore];
+    next[i] = val;
+    onChange(next);
+  };
+  const remove = (i: number) => onChange(lore.filter((_, idx) => idx !== i));
+  const add = () => onChange([...lore, ""]);
+
+  return (
+    <div>
+      <div className="lore-list">
+        {lore.map((line, i) => (
+          <div key={i} className="lore-item">
+            <input
+              value={line}
+              onChange={(e) => update(i, e.target.value)}
+              placeholder={`Lore line ${i + 1} (MiniMessage)`}
+            />
+            <button className="btn-icon" onClick={() => remove(i)}>✕</button>
+          </div>
+        ))}
+      </div>
+      <button className="btn btn-secondary btn-sm" onClick={add}>+ Add Line</button>
+    </div>
+  );
+}

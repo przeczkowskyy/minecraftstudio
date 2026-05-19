@@ -1,0 +1,36 @@
+{
+  "id": "healing_wand",
+  "base_item": "BLAZE_ROD",
+  "name": "<aqua>Różdżka Uzdrowienia",
+  "rarity": "RARE",
+  "custom_model_data": 1003,
+  "texture": "healing_wand.png",
+  "stack_size": 1,
+  "lore": [
+    "<gray>Starożytna różdżka uzdrowicieli.",
+    "<aqua>Prawy klik przywraca zdrowie."
+  ],
+  "stats": {
+    "damage_bonus": 0,
+    "attack_speed": 0,
+    "armor": 0,
+    "armor_toughness": 0,
+    "crit_chance": 0,
+    "lifesteal": 0,
+    "movement_speed": 0,
+    "mining_speed": 0,
+    "required_level": 5
+  },
+  "enchants": [],
+  "allow_unsafe_enchants": false,
+  "effects": [
+    {
+      "trigger": "ON_RIGHT_CLICK",
+      "type": "HEAL",
+      "target": "SELF",
+      "amount": 4.0,
+      "chance": 100,
+      "cooldown": 10
+    }
+  ]
+}

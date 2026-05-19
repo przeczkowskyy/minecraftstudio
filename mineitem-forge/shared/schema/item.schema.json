@@ -1,0 +1,178 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mineitemforge.dev/schema/item.schema.json",
+  "title": "MineItemForge Item",
+  "description": "Source-of-truth contract for a custom Minecraft item shared between Item Studio and the PaperMC plugin.",
+  "type": "object",
+  "required": ["id", "base_item", "name", "rarity"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "Unique snake_case identifier for this item."
+    },
+    "base_item": {
+      "type": "string",
+      "description": "Minecraft Material name (e.g. DIAMOND_SWORD)."
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name with MiniMessage color tags."
+    },
+    "rarity": {
+      "type": "string",
+      "enum": ["COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY"],
+      "description": "Item rarity tier."
+    },
+    "custom_model_data": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "CustomModelData value for resource pack overrides."
+    },
+    "texture": {
+      "type": "string",
+      "description": "Texture filename (relative to textures/ in the pack)."
+    },
+    "stack_size": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64,
+      "default": 1
+    },
+    "durability": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Max durability override."
+    },
+    "lore": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Lore lines with MiniMessage tags."
+    },
+    "stats": {
+      "$ref": "#/definitions/ItemStats"
+    },
+    "enchants": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/EnchantEntry" }
+    },
+    "allow_unsafe_enchants": {
+      "type": "boolean",
+      "default": false
+    },
+    "effects": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/ItemEffect" }
+    }
+  },
+  "definitions": {
+    "ItemStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "damage_bonus":     { "type": "number", "default": 0 },
+        "attack_speed":     { "type": "number", "default": 0 },
+        "armor":            { "type": "number", "default": 0 },
+        "armor_toughness":  { "type": "number", "default": 0 },
+        "crit_chance":      { "type": "number", "minimum": 0, "maximum": 100, "default": 0 },
+        "lifesteal":        { "type": "number", "default": 0 },
+        "movement_speed":   { "type": "number", "default": 0 },
+        "mining_speed":     { "type": "number", "default": 0 },
+        "required_level":   { "type": "integer", "minimum": 0, "default": 0 }
+      }
+    },
+    "EnchantEntry": {
+      "type": "object",
+      "required": ["type", "level"],
+      "additionalProperties": false,
+      "properties": {
+        "type":  { "type": "string", "description": "Enchantment key (e.g. SHARPNESS)." },
+        "level": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "ItemEffect": {
+      "type": "object",
+      "required": ["trigger", "type"],
+      "properties": {
+        "trigger": {
+          "type": "string",
+          "enum": ["ON_HIT", "ON_BLOCK_BREAK", "ON_RIGHT_CLICK", "ON_KILL"],
+          "description": "When this effect fires."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["POTION_EFFECT", "EXPLOSION", "FIRE", "HEAL", "DAMAGE", "MESSAGE"],
+          "description": "Discriminator for the action payload."
+        },
+        "target": {
+          "type": "string",
+          "enum": ["SELF", "VICTIM", "AREA"],
+          "description": "Who the action targets."
+        },
+        "chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 100,
+          "description": "Probability (%) that this effect fires."
+        },
+        "cooldown": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Cooldown in seconds before this effect can fire again."
+        },
+        "effect": {
+          "type": "string",
+          "description": "[POTION_EFFECT] Potion effect type key (e.g. POISON)."
+        },
+        "duration": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "[POTION_EFFECT] Duration in ticks."
+        },
+        "amplifier": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "[POTION_EFFECT] Amplifier (0 = level I)."
+        },
+        "power": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 6,
+          "description": "[EXPLOSION] Explosion power (hard-capped at 6)."
+        },
+        "break_blocks": {
+          "type": "boolean",
+          "default": false,
+          "description": "[EXPLOSION] Whether blocks are destroyed."
+        },
+        "fire": {
+          "type": "boolean",
+          "default": false,
+          "description": "[EXPLOSION] Whether fire is created."
+        },
+        "ticks": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "[FIRE] Duration in ticks to set target on fire."
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "[HEAL / DAMAGE] Hearts to heal or damage points to deal."
+        },
+        "message": {
+          "type": "string",
+          "description": "[MESSAGE] MiniMessage string sent to the player."
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "description": "[AREA target] Radius in blocks for area-of-effect."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "explosive_pickaxe",
+  "base_item": "DIAMOND_PICKAXE",
+  "name": "<red>Wybuchowy Kilof",
+  "rarity": "EPIC",
+  "custom_model_data": 1002,
+  "texture": "explosive_pickaxe.png",
+  "stack_size": 1,
+  "durability": 1561,
+  "lore": [
+    "<gray>Kilof naładowany nitrogliceryną.",
+    "<red>Przy kopaniu wywołuje eksplozję."
+  ],
+  "stats": {
+    "damage_bonus": 2,
+    "attack_speed": 0,
+    "armor": 0,
+    "armor_toughness": 0,
+    "crit_chance": 0,
+    "lifesteal": 0,
+    "movement_speed": 0,
+    "mining_speed": 3,
+    "required_level": 10
+  },
+  "enchants": [
+    { "type": "EFFICIENCY", "level": 4 },
+    { "type": "UNBREAKING", "level": 3 }
+  ],
+  "allow_unsafe_enchants": false,
+  "effects": [
+    {
+      "trigger": "ON_BLOCK_BREAK",
+      "type": "EXPLOSION",
+      "power": 2.5,
+      "break_blocks": true,
+      "fire": false,
+      "chance": 100,
+      "cooldown": 5
+    }
+  ]
+}

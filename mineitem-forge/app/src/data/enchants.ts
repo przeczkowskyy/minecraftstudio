@@ -1,0 +1,45 @@
+export interface EnchantDef {
+  id: string;
+  label: string;
+  maxLevel: number;
+}
+
+export const ENCHANTS: EnchantDef[] = [
+  { id: "SHARPNESS",         label: "Sharpness",           maxLevel: 5  },
+  { id: "SMITE",             label: "Smite",               maxLevel: 5  },
+  { id: "BANE_OF_ARTHROPODS",label: "Bane of Arthropods",  maxLevel: 5  },
+  { id: "KNOCKBACK",         label: "Knockback",           maxLevel: 2  },
+  { id: "FIRE_ASPECT",       label: "Fire Aspect",         maxLevel: 2  },
+  { id: "LOOTING",           label: "Looting",             maxLevel: 3  },
+  { id: "SWEEPING_EDGE",     label: "Sweeping Edge",       maxLevel: 3  },
+  { id: "EFFICIENCY",        label: "Efficiency",          maxLevel: 5  },
+  { id: "SILK_TOUCH",        label: "Silk Touch",          maxLevel: 1  },
+  { id: "FORTUNE",           label: "Fortune",             maxLevel: 3  },
+  { id: "POWER",             label: "Power",               maxLevel: 5  },
+  { id: "PUNCH",             label: "Punch",               maxLevel: 2  },
+  { id: "FLAME",             label: "Flame",               maxLevel: 1  },
+  { id: "INFINITY",          label: "Infinity",            maxLevel: 1  },
+  { id: "PROTECTION",        label: "Protection",          maxLevel: 4  },
+  { id: "FIRE_PROTECTION",   label: "Fire Protection",     maxLevel: 4  },
+  { id: "BLAST_PROTECTION",  label: "Blast Protection",    maxLevel: 4  },
+  { id: "PROJECTILE_PROTECTION", label: "Projectile Protection", maxLevel: 4 },
+  { id: "FEATHER_FALLING",   label: "Feather Falling",     maxLevel: 4  },
+  { id: "RESPIRATION",       label: "Respiration",         maxLevel: 3  },
+  { id: "AQUA_AFFINITY",     label: "Aqua Affinity",       maxLevel: 1  },
+  { id: "THORNS",            label: "Thorns",              maxLevel: 3  },
+  { id: "DEPTH_STRIDER",     label: "Depth Strider",       maxLevel: 3  },
+  { id: "FROST_WALKER",      label: "Frost Walker",        maxLevel: 2  },
+  { id: "UNBREAKING",        label: "Unbreaking",          maxLevel: 3  },
+  { id: "MENDING",           label: "Mending",             maxLevel: 1  },
+  { id: "CURSE_OF_BINDING",  label: "Curse of Binding",    maxLevel: 1  },
+  { id: "CURSE_OF_VANISHING",label: "Curse of Vanishing",  maxLevel: 1  },
+  { id: "CHANNELING",        label: "Channeling",          maxLevel: 1  },
+  { id: "IMPALING",          label: "Impaling",            maxLevel: 5  },
+  { id: "LOYALTY",           label: "Loyalty",             maxLevel: 3  },
+  { id: "RIPTIDE",           label: "Riptide",             maxLevel: 3  },
+  { id: "MULTISHOT",         label: "Multishot",           maxLevel: 1  },
+  { id: "PIERCING",          label: "Piercing",            maxLevel: 4  },
+  { id: "QUICK_CHARGE",      label: "Quick Charge",        maxLevel: 3  },
+  { id: "SOUL_SPEED",        label: "Soul Speed",          maxLevel: 3  },
+  { id: "SWIFT_SNEAK",       label: "Swift Sneak",         maxLevel: 3  },
+];

@@ -1,0 +1,14 @@
+# MineItemForge configuration
+# All paths are relative to the plugin data folder.
+
+# Directory where individual item JSON files are loaded from.
+items-directory: items
+
+# Directory where pack ZIP files are placed for import.
+imports-directory: imports
+
+# Directory where imported textures are stored (informational — server needs a resource pack).
+textures-directory: textures
+
+# If true, the plugin logs detailed info when loading items and processing effects.
+debug: false
