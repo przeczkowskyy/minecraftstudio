@@ -9,18 +9,18 @@ export function EnchantsTab({ item }: Props) {
 
   function addEnchant() {
     const first = ENCHANTS[0];
-    updateItem(item.id, {
+    updateItem(item.uid, {
       enchants: [...item.enchants, { type: first.id, level: 1 }],
     });
   }
 
   function updateEnchant(index: number, patch: Partial<EnchantEntry>) {
     const next = item.enchants.map((e, i) => (i === index ? { ...e, ...patch } : e));
-    updateItem(item.id, { enchants: next });
+    updateItem(item.uid, { enchants: next });
   }
 
   function removeEnchant(index: number) {
-    updateItem(item.id, { enchants: item.enchants.filter((_, i) => i !== index) });
+    updateItem(item.uid, { enchants: item.enchants.filter((_, i) => i !== index) });
   }
 
   function getMaxLevel(typeId: string) {
@@ -64,7 +64,7 @@ export function EnchantsTab({ item }: Props) {
           <input
             type="checkbox"
             checked={item.allow_unsafe_enchants}
-            onChange={(e) => updateItem(item.id, { allow_unsafe_enchants: e.target.checked })}
+            onChange={(e) => updateItem(item.uid, { allow_unsafe_enchants: e.target.checked })}
           />
           Allow unsafe enchants (level &gt; max)
         </label>

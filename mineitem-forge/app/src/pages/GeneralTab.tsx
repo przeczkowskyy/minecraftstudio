@@ -5,9 +5,23 @@ import type { CustomItem, Rarity } from "../types/item";
 
 interface Props { item: CustomItem; }
 
+const ID_PATTERN = /^[a-z0-9_]+$/;
+
 export function GeneralTab({ item }: Props) {
-  const updateItem = useProjectStore((s) => s.updateItem);
-  const upd = (patch: Partial<CustomItem>) => updateItem(item.id, patch);
+  const { updateItem, project } = useProjectStore();
+  const upd = (patch: Partial<CustomItem>) => updateItem(item.uid, patch);
+
+  // Inline validation for the id field.
+  const idEmpty = !item.id;
+  const idInvalid = !idEmpty && !ID_PATTERN.test(item.id);
+  const idDuplicate = !idEmpty && project.items.filter((it) => it.id === item.id).length > 1;
+  const idError = idEmpty
+    ? "ID cannot be empty."
+    : idInvalid
+    ? "Only lowercase letters, digits and underscores allowed."
+    : idDuplicate
+    ? `Duplicate ID "${item.id}" — each item must have a unique ID.`
+    : null;
 
   return (
     <div>
@@ -18,8 +32,14 @@ export function GeneralTab({ item }: Props) {
           <label>Item ID <span style={{ color: "var(--text-muted)" }}>(snake_case, unique)</span></label>
           <input
             value={item.id}
-            onChange={(e) => upd({ id: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_") })}
+            onChange={(e) => upd({ id: e.target.value.toLowerCase() })}
+            style={idError ? { borderColor: "var(--danger)" } : undefined}
           />
+          {idError && (
+            <span style={{ fontSize: 11, color: "var(--danger)", marginTop: 3, display: "block" }}>
+              {idError}
+            </span>
+          )}
         </div>
         <div className="form-group">
           <label>Rarity</label>

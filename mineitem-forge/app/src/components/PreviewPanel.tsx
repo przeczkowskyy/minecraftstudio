@@ -20,7 +20,7 @@ export function PreviewPanel({ item }: Props) {
     );
   }
 
-  const textureData = item.id ? textures[item.id] : null;
+  const textureData = item.uid ? textures[item.uid] : null;
   const rarityColor = getRarityColor(item.rarity);
 
   const nonZeroStats = Object.entries(item.stats).filter(

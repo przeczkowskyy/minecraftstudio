@@ -42,18 +42,19 @@ export async function exportPack(project: Project, outputPath: string): Promise<
     2
   );
 
-  // --- Build per-item JSON entries ---
-  const itemEntries = project.items.map((it: CustomItem) => ({
-    id: it.id,
-    json: JSON.stringify(it, null, 2),
-  }));
+  // --- Build per-item JSON entries (strip internal uid — plugin uses id only) ---
+  const itemEntries = project.items.map((it: CustomItem) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { uid: _uid, ...exportItem } = it;
+    return { id: it.id, json: JSON.stringify(exportItem, null, 2) };
+  });
 
-  // --- Build texture entries ---
+  // --- Build texture entries (keyed by uid in memory, keyed by id in the ZIP) ---
   const textureEntries = project.items
-    .filter((it) => project.textures[it.id])
+    .filter((it) => project.textures[it.uid])
     .map((it) => ({
       item_id: it.id,
-      data_base64: project.textures[it.id],
+      data_base64: project.textures[it.uid],
     }));
 
   // --- Invoke Rust command ---

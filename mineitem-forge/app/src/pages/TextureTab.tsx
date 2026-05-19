@@ -7,7 +7,7 @@ interface Props { item: CustomItem; }
 
 export function TextureTab({ item }: Props) {
   const { setTexture, removeTexture, project } = useProjectStore();
-  const textureData = project.textures[item.id];
+  const textureData = project.textures[item.uid];
 
   async function handleImport() {
     const path = await open({
@@ -17,18 +17,17 @@ export function TextureTab({ item }: Props) {
     if (!path || typeof path !== "string") return;
     try {
       const base64 = await invoke<string>("read_texture_as_base64", { path });
-      setTexture(item.id, base64);
-      // Also update the texture filename on the item.
+      setTexture(item.uid, base64);
       const filename = path.split(/[\\/]/).pop() ?? `${item.id}.png`;
-      useProjectStore.getState().updateItem(item.id, { texture: filename });
+      useProjectStore.getState().updateItem(item.uid, { texture: filename });
     } catch (err) {
       alert(`Failed to load texture: ${err}`);
     }
   }
 
   function handleRemove() {
-    removeTexture(item.id);
-    useProjectStore.getState().updateItem(item.id, { texture: undefined });
+    removeTexture(item.uid);
+    useProjectStore.getState().updateItem(item.uid, { texture: undefined });
   }
 
   return (

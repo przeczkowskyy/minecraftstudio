@@ -27,7 +27,7 @@ export function EffectsTab({ item }: Props) {
   const updateItem = useProjectStore((s) => s.updateItem);
 
   function addEffect() {
-    updateItem(item.id, { effects: [...item.effects, defaultEffect("POTION_EFFECT", "ON_HIT")] });
+    updateItem(item.uid, { effects: [...item.effects, defaultEffect("POTION_EFFECT", "ON_HIT")] });
   }
 
   function updateEffect(index: number, patch: Partial<ItemEffect>) {
@@ -39,11 +39,11 @@ export function EffectsTab({ item }: Props) {
       }
       return { ...e, ...patch } as ItemEffect;
     });
-    updateItem(item.id, { effects });
+    updateItem(item.uid, { effects });
   }
 
   function removeEffect(index: number) {
-    updateItem(item.id, { effects: item.effects.filter((_, i) => i !== index) });
+    updateItem(item.uid, { effects: item.effects.filter((_, i) => i !== index) });
   }
 
   return (

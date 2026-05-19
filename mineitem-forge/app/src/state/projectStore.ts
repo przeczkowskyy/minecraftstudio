@@ -2,23 +2,24 @@ import { create } from "zustand";
 import type { Project } from "../types/project";
 import type { CustomItem } from "../types/item";
 import { createDefaultProject } from "../types/project";
-import { createDefaultItem } from "../types/item";
+import { createDefaultItem, ensureUid } from "../types/item";
 
 interface ProjectStore {
   project: Project;
+  /** Tracks item by uid — stable even while the business `id` is being edited. */
   selectedItemId: string | null;
   isDirty: boolean;
 
-  // Item operations
-  setSelectedItem: (id: string | null) => void;
+  // Item operations (all keyed by uid)
+  setSelectedItem: (uid: string | null) => void;
   addItem: () => void;
-  removeItem: (id: string) => void;
-  duplicateItem: (id: string) => void;
-  updateItem: (id: string, patch: Partial<CustomItem>) => void;
+  removeItem: (uid: string) => void;
+  duplicateItem: (uid: string) => void;
+  updateItem: (uid: string, patch: Partial<CustomItem>) => void;
 
-  // Texture operations
-  setTexture: (itemId: string, base64: string) => void;
-  removeTexture: (itemId: string) => void;
+  // Texture operations (keyed by uid)
+  setTexture: (uid: string, base64: string) => void;
+  removeTexture: (uid: string) => void;
 
   // Project-level operations
   newProject: () => void;
@@ -31,11 +32,10 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   selectedItemId: null,
   isDirty: false,
 
-  setSelectedItem: (id) => set({ selectedItemId: id }),
+  setSelectedItem: (uid) => set({ selectedItemId: uid }),
 
   addItem: () => {
     const { project } = get();
-    // Generate a unique id
     let base = "new_item";
     let candidate = base;
     let counter = 1;
@@ -45,73 +45,66 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     const newItem = createDefaultItem(candidate);
     set({
       project: { ...project, items: [...project.items, newItem] },
-      selectedItemId: newItem.id,
+      selectedItemId: newItem.uid,
       isDirty: true,
     });
   },
 
-  removeItem: (id) => {
+  removeItem: (uid) => {
     const { project, selectedItemId } = get();
-    const items = project.items.filter((it) => it.id !== id);
+    const items = project.items.filter((it) => it.uid !== uid);
     const textures = { ...project.textures };
-    delete textures[id];
+    delete textures[uid];
     set({
       project: { ...project, items, textures },
-      selectedItemId: selectedItemId === id ? (items[0]?.id ?? null) : selectedItemId,
+      selectedItemId: selectedItemId === uid ? (items[0]?.uid ?? null) : selectedItemId,
       isDirty: true,
     });
   },
 
-  duplicateItem: (id) => {
+  duplicateItem: (uid) => {
     const { project } = get();
-    const src = project.items.find((it) => it.id === id);
+    const src = project.items.find((it) => it.uid === uid);
     if (!src) return;
     let candidate = `${src.id}_copy`;
     let counter = 1;
     while (project.items.some((it) => it.id === candidate)) {
       candidate = `${src.id}_copy${counter++}`;
     }
-    const copy: CustomItem = { ...src, id: candidate };
+    const copy: CustomItem = { ...src, uid: crypto.randomUUID(), id: candidate };
     const textures = { ...project.textures };
-    if (textures[id]) textures[candidate] = textures[id];
+    if (textures[uid]) textures[copy.uid] = textures[uid];
     set({
       project: { ...project, items: [...project.items, copy], textures },
-      selectedItemId: candidate,
+      selectedItemId: copy.uid,
       isDirty: true,
     });
   },
 
-  updateItem: (id, patch) => {
+  updateItem: (uid, patch) => {
     const { project } = get();
     const items = project.items.map((it) =>
-      it.id === id ? { ...it, ...patch } : it
+      it.uid === uid ? { ...it, ...patch } : it
     );
-    // If the id changed, migrate texture key as well.
-    const textures = { ...project.textures };
-    const newId = (patch as Partial<CustomItem>).id;
-    if (newId && newId !== id && textures[id]) {
-      textures[newId] = textures[id];
-      delete textures[id];
-    }
+    // No need to migrate texture keys or selectedItemId — both use uid, which never changes.
     set({
-      project: { ...project, items, textures },
-      selectedItemId: newId && newId !== id ? newId : get().selectedItemId,
+      project: { ...project, items },
       isDirty: true,
     });
   },
 
-  setTexture: (itemId, base64) => {
+  setTexture: (uid, base64) => {
     const { project } = get();
     set({
-      project: { ...project, textures: { ...project.textures, [itemId]: base64 } },
+      project: { ...project, textures: { ...project.textures, [uid]: base64 } },
       isDirty: true,
     });
   },
 
-  removeTexture: (itemId) => {
+  removeTexture: (uid) => {
     const { project } = get();
     const textures = { ...project.textures };
-    delete textures[itemId];
+    delete textures[uid];
     set({ project: { ...project, textures }, isDirty: true });
   },
 
@@ -120,9 +113,12 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   },
 
   loadProject: (project) => {
+    // Migrate old items that lack a uid (backward compat with saved .mifproj.json files).
+    const items = project.items.map(ensureUid);
+    const migratedProject = { ...project, items };
     set({
-      project,
-      selectedItemId: project.items[0]?.id ?? null,
+      project: migratedProject,
+      selectedItemId: items[0]?.uid ?? null,
       isDirty: false,
     });
   },
@@ -133,6 +129,8 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
 /** Convenience selector: the currently selected item (or null). */
 export function useSelectedItem() {
   return useProjectStore((s) =>
-    s.selectedItemId ? s.project.items.find((it) => it.id === s.selectedItemId) ?? null : null
+    s.selectedItemId
+      ? s.project.items.find((it) => it.uid === s.selectedItemId) ?? null
+      : null
   );
 }

@@ -29,7 +29,7 @@ export interface PotionEffect extends BaseEffect {
   type: "POTION_EFFECT";
   /** Potion effect key, e.g. POISON */
   effect: string;
-  /** Duration in ticks */
+  /** Duration in seconds */
   duration: number;
   /** Amplifier (0 = level I) */
   amplifier: number;
@@ -105,6 +105,14 @@ export const DEFAULT_STATS: ItemStats = {
 };
 
 export interface CustomItem {
+  /**
+   * Stable internal identifier generated at creation time.
+   * Used as React key, store lookup key, and texture map key.
+   * Never changes — even when the user edits the business `id`.
+   * Stripped from the exported ZIP (plugin uses `id` only).
+   */
+  uid: string;
+  /** Editable business ID — used in file names and plugin commands. */
   id: string;
   base_item: string;
   name: string;
@@ -123,6 +131,7 @@ export interface CustomItem {
 
 export function createDefaultItem(id = "new_item"): CustomItem {
   return {
+    uid: crypto.randomUUID(),
     id,
     base_item: "DIAMOND_SWORD",
     name: "<white>New Item",
@@ -134,4 +143,9 @@ export function createDefaultItem(id = "new_item"): CustomItem {
     allow_unsafe_enchants: false,
     effects: [],
   };
+}
+
+/** Ensures an item loaded from disk has a uid (migration for old projects). */
+export function ensureUid(item: CustomItem): CustomItem {
+  return item.uid ? item : { ...item, uid: crypto.randomUUID() };
 }

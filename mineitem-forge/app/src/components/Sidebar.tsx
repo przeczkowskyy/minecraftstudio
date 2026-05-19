@@ -44,26 +44,26 @@ export function Sidebar() {
         )}
         {project.items.map((item) => (
           <div
-            key={item.id}
-            className={`item-list-entry${selectedItemId === item.id ? " active" : ""}`}
-            onClick={() => setSelectedItem(item.id)}
+            key={item.uid}
+            className={`item-list-entry${selectedItemId === item.uid ? " active" : ""}`}
+            onClick={() => setSelectedItem(item.uid)}
           >
             <span
               className="item-rarity-dot"
               style={{ background: getRarityColor(item.rarity) }}
             />
-            <span className="item-id">{item.id}</span>
+            <span className="item-id">{item.id || <em style={{ color: "var(--danger)", fontStyle: "normal" }}>⚠ empty id</em>}</span>
             <span className="item-entry-actions">
               <button
                 className="btn-icon"
                 title="Duplicate"
-                onClick={(e) => { e.stopPropagation(); duplicateItem(item.id); }}
+                onClick={(e) => { e.stopPropagation(); duplicateItem(item.uid); }}
               >⧉</button>
               <button
                 className="btn-icon"
                 title="Delete"
                 style={{ color: "var(--danger)" }}
-                onClick={(e) => { e.stopPropagation(); removeItem(item.id); }}
+                onClick={(e) => { e.stopPropagation(); removeItem(item.uid); }}
               >✕</button>
             </span>
           </div>

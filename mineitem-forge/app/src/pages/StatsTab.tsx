@@ -28,7 +28,7 @@ export function StatsTab({ item }: Props) {
   const updateItem = useProjectStore((s) => s.updateItem);
 
   function setStat(key: keyof ItemStats, value: number) {
-    updateItem(item.id, { stats: { ...item.stats, [key]: value } });
+    updateItem(item.uid, { stats: { ...item.stats, [key]: value } });
   }
 
   return (
